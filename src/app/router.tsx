@@ -6,6 +6,8 @@ import { LoginPage, DeveloperLoginPage } from '../pages/LoginPage'
 import { MasterTrustPage } from '../pages/MasterTrustPage'
 import { DeveloperRegisterPage } from '../pages/RegisterPage'
 import { UserManagementPage } from '../pages/UserManagementPage'
+import { SwingStrategyPage } from '../pages/SwingTradePage'
+import { AlgoTradePage } from '../pages/AlgoTradePage'
 // Direct, not via the pages barrel: the barrel also re-exports IntradayPage, which would pull it back into the startup chunk.
 import { RsiHaPage } from '../pages/RsiHaPage'
 
@@ -37,6 +39,8 @@ export const router = createBrowserRouter([
       { path: 'rsi-ha', element: <RsiHaPage /> },
       { path: 'master-trust', element: <MasterTrustPage /> },
       { path: 'users', element: <UserManagementPage /> },
+      { path: 'swing-trade/:slug', element: <SwingStrategyPage /> },
+      { path: 'algo-trade', element: <AlgoTradePage /> },
       {
         path: 'intraday',
         element: (

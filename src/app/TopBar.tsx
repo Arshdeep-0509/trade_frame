@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
-import { Keyboard, LogOut, Moon, Radio, Sun, TrendingUp } from 'lucide-react'
-import { cn } from '../lib/cn'
+import { Link, useLocation } from 'react-router-dom'
+import { Keyboard, Menu, Moon, Radio, Sun, TrendingUp } from 'lucide-react'
 import { formatISTTime } from '../lib/formatters'
 import { getMarketSession, type MarketSession } from '../lib/marketSession'
 import { StatusDot } from '../components/ui/StatusDot'
@@ -9,9 +8,6 @@ import { Badge } from '../components/ui/Badge'
 import { IconButton } from '../components/ui/IconButton'
 import { useScreenerStore } from './screenerStore'
 import { useUiStore } from '../store/uiStore'
-import { ROLE_LABEL } from '../features/auth/authApi'
-import { useAuthStore } from '../features/auth/authStore'
-import { usePageLinks } from './pageLinks'
 
 const sessionVariant: Record<MarketSession, 'bullish' | 'warning' | 'default'> = {
   OPEN: 'bullish',
@@ -23,8 +19,6 @@ export function TopBar() {
   const [now, setNow] = useState(() => new Date())
   const connectionState = useScreenerStore((s) => s.connectionState)
   const theme = useUiStore((s) => s.theme)
-  const user = useAuthStore((s) => s.session?.user ?? null)
-  const pageLinks = usePageLinks()
   // The dot is /rsi-ha's connection to the server's scanner, which only exists on that page.
   const onScreenerPage = useLocation().pathname.startsWith('/rsi-ha')
 
@@ -41,28 +35,19 @@ export function TopBar() {
     // instead (see each child below), never left to reflow.
     <header className="flex h-14 shrink-0 items-center justify-between gap-2 overflow-hidden border-b border-border bg-panel px-4">
       <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-3 lg:gap-6">
+        {/* Pages, Profile and Log out live in the sidebar; below md it slides in from this button. */}
+        <IconButton
+          aria-label="Open menu"
+          className="-ml-2 md:hidden"
+          onClick={() => useUiStore.getState().setMobileSidebarOpen(true)}
+        >
+          <Menu className="h-5 w-5" />
+        </IconButton>
         <Link to="/rsi-ha" className="flex shrink-0 items-center gap-2 text-text-primary">
           <TrendingUp className="h-5 w-5 shrink-0 text-neutral" aria-hidden="true" />
-          {/* Wordmark drops to just the logo mark below lg. */}
-          <span className="hidden text-sm font-semibold tracking-tight lg:inline">Trade Frame</span>
+          {/* Wordmark drops to just the logo mark below sm. */}
+          <span className="hidden text-sm font-semibold tracking-tight sm:inline">Trade Frame</span>
         </Link>
-        {/* Below md these links move to MobilePageTabs, a full-width row under this bar. */}
-        <nav aria-label="Pages" className="hidden shrink-0 items-center gap-1 md:flex">
-          {pageLinks.map(({ to, label }) => (
-            <NavLink
-              key={to}
-              to={to}
-              className={({ isActive }) =>
-                cn(
-                  'rounded px-2 py-1 text-xs font-medium transition-colors',
-                  isActive ? 'bg-surface text-neutral' : 'text-text-secondary hover:text-text-primary',
-                )
-              }
-            >
-              {label}
-            </NavLink>
-          ))}
-        </nav>
         <Badge variant="bullish" outline className="shrink-0" title="Every page reads real market data from Master Trust.">
           <Radio className="h-3 w-3 shrink-0" aria-hidden="true" />
           <span className="hidden sm:inline">MASTER TRUST DATA</span>
@@ -104,14 +89,6 @@ export function TopBar() {
           onClick={() => useUiStore.getState().toggleTheme()}
         >
           {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-        </IconButton>
-        {user && (
-          <span className="hidden max-w-[12rem] shrink-0 truncate text-xs text-text-secondary xl:inline" title={ROLE_LABEL[user.role]}>
-            {user.email ?? user.phone}
-          </span>
-        )}
-        <IconButton aria-label="Log out" title="Log out" onClick={() => useAuthStore.getState().logout()}>
-          <LogOut className="h-4 w-4" />
         </IconButton>
       </div>
     </header>

@@ -1,5 +1,4 @@
-import { Maximize, Minimize, Pause, Play, RefreshCw, Rows2, Rows3 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Pause, Play, RefreshCw, Rows2, Rows3 } from 'lucide-react'
 import { Button } from '../../components/ui'
 import { usePauseStore } from '../../store/pauseStore'
 import type { IntradayStore } from '../../store/intradayStore'
@@ -18,7 +17,7 @@ export interface DashboardControlsProps {
  * rather than a pile of independent panels: refresh-now + a countdown to
  * the next automatic one, pause/resume (the SAME usePauseStore every poll
  * loop already reads — this button and the global 'p' key both just flip
- * the one shared flag), density, and fullscreen. Deliberately does NOT
+ * the one shared flag), and density. (Full screen lives in the sidebar.) Deliberately does NOT
  * duplicate clock-speed/session controls: those live only in the mock
  * devtools panel (`~`), shared globally — a second copy here would just be
  * two controls fighting over the same clock.
@@ -27,23 +26,6 @@ export function DashboardControls({ store, density, onDensityChange, now }: Dash
   const isPaused = usePauseStore((s) => s.isPaused)
   const nextRefreshAt = store((s) => s.nextRefreshAt)
   const loadState = store((s) => s.loadState)
-  const [isFullscreen, setIsFullscreen] = useState(() => document.fullscreenElement !== null)
-
-  useEffect(() => {
-    function onFullscreenChange(): void {
-      setIsFullscreen(document.fullscreenElement !== null)
-    }
-    document.addEventListener('fullscreenchange', onFullscreenChange)
-    return () => document.removeEventListener('fullscreenchange', onFullscreenChange)
-  }, [])
-
-  function toggleFullscreen(): void {
-    if (document.fullscreenElement) {
-      void document.exitFullscreen()
-    } else {
-      void document.documentElement.requestFullscreen()
-    }
-  }
 
   const secondsToRefresh = nextRefreshAt !== null ? Math.max(0, Math.round(nextRefreshAt - now)) : null
 
@@ -76,11 +58,6 @@ export function DashboardControls({ store, density, onDensityChange, now }: Dash
       >
         {density === 'compact' ? <Rows3 className="h-3.5 w-3.5" /> : <Rows2 className="h-3.5 w-3.5" />}
         {density === 'compact' ? 'Comfortable' : 'Compact'}
-      </Button>
-
-      <Button size="sm" variant="ghost" onClick={toggleFullscreen} aria-pressed={isFullscreen}>
-        {isFullscreen ? <Minimize className="h-3.5 w-3.5" /> : <Maximize className="h-3.5 w-3.5" />}
-        {isFullscreen ? 'Exit full screen' : 'Full screen'}
       </Button>
     </div>
   )
