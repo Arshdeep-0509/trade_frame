@@ -1,0 +1,99 @@
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { AuthSession, Role } from '../../auth/authApi'
+import { useAuthStore } from '../../auth/authStore'
+import { GfsPanel } from '../GfsPanel'
+import type { GfsState } from '../gfsApi'
+
+function session(role: Role): AuthSession {
+  return {
+    accessToken: 'token-123',
+    tokenType: 'bearer',
+    expiresAt: Date.now() + 60_000,
+    user: { id: 1, role, email: 'a@b.co', phone: null, canCreateAdmins: false },
+  }
+}
+
+const state: GfsState = {
+  rules: { rsiPeriod: 14, monthAbove: 60, week: [58, 63], day: [38, 42], runAt: '16:00' },
+  running: null,
+  lastError: null,
+  nextRunAt: '2026-12-07T16:00:00+05:30',
+  result: {
+    rows: [
+      { symbol: 'AAA', name: 'Aaa Ltd', segment: 'F&O', token: '1', close: 1500.5, candleDate: '2026-12-04', rsiMonth: 65.12, rsiWeek: 60.5, rsiDay: 40.25 },
+      { symbol: 'BBB', name: 'Bbb Ltd', segment: 'Equity', token: '2', close: 99.9, candleDate: '2026-12-04', rsiMonth: 70.01, rsiWeek: 58.2, rsiDay: 38.9 },
+    ],
+    total: 10,
+    scanned: 9,
+    failed: 0,
+    notEnoughHistory: 2,
+    noRecentData: 1,
+    asOf: '2026-12-04',
+    errors: [],
+    trigger: 'schedule',
+    startedAt: '2026-12-04T16:00:00+05:30',
+    finishedAt: '2026-12-04T16:03:00+05:30',
+  },
+}
+
+/** A stand-in server: GET returns the state, POST starts a run that then stays running. */
+function mockApi() {
+  let current: GfsState = state
+  const fetchMock = vi.fn((_input: RequestInfo | URL, init?: RequestInit) => {
+    if (init?.method === 'POST') current = { ...state, running: { trigger: 'manual', startedAt: '2026-12-04T17:00:00+05:30', done: 0, total: 0 } }
+    return Promise.resolve(new Response(JSON.stringify(current), { status: 200, headers: { 'Content-Type': 'application/json' } }))
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  return fetchMock
+}
+
+describe('GfsPanel', () => {
+  beforeEach(() => useAuthStore.setState({ session: session('user') }))
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    useAuthStore.setState({ session: null })
+  })
+
+  it('lists the matching stocks with their three RSIs', async () => {
+    mockApi()
+    render(<GfsPanel />)
+    const row = (await screen.findByText('AAA')).closest('tr')
+    expect(row).not.toBeNull()
+    const cells = within(row as HTMLElement)
+    expect(cells.getByText('F&O')).toBeInTheDocument()
+    expect(cells.getByText('65.12')).toBeInTheDocument()
+    expect(cells.getByText('60.50')).toBeInTheDocument()
+    expect(cells.getByText('40.25')).toBeInTheDocument()
+    expect(screen.getByText('RSI(14) above 60')).toBeInTheDocument()
+    expect(screen.getByText(/9 of 10 stocks checked/)).toBeInTheDocument()
+  })
+
+  it('filters by segment', async () => {
+    mockApi()
+    render(<GfsPanel />)
+    await screen.findByText('AAA')
+    await userEvent.click(screen.getByRole('tab', { name: /Equity/ }))
+    expect(screen.queryByText('AAA')).toBeNull()
+    expect(screen.getByText('BBB')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('tab', { name: /F&O/ }))
+    expect(screen.getByText('AAA')).toBeInTheDocument()
+    expect(screen.queryByText('BBB')).toBeNull()
+  })
+
+  it('offers Run now to the developer only', async () => {
+    mockApi()
+    const { unmount } = render(<GfsPanel />)
+    await screen.findByText('AAA')
+    expect(screen.queryByRole('button', { name: /Run now/ })).toBeNull()
+    unmount()
+
+    useAuthStore.setState({ session: session('super_admin') })
+    const fetchMock = mockApi()
+    render(<GfsPanel />)
+    await userEvent.click(await screen.findByRole('button', { name: /Run now/ }))
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url, init]) => String(url).endsWith('/api/swing/gfs/run') && init?.method === 'POST')).toBe(true))
+    expect(await screen.findByRole('button', { name: /Running/ })).toBeDisabled()
+  })
+})
