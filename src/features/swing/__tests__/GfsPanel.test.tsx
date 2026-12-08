@@ -82,6 +82,18 @@ describe('GfsPanel', () => {
     expect(screen.queryByText(/NSE official closing prices/)).toBeNull()
   })
 
+  it('shows how long the run took', async () => {
+    const perf = {
+      totalSeconds: 754.2, nseSyncSeconds: 3, universeSeconds: 1, nsePrepareSeconds: 0.2, scanSeconds: 750,
+      fetchSeconds: 5800, computeSeconds: 40, rateLimitRetries: 12, workers: 8, lowestConcurrency: 4,
+      skippedInactive: 150, retriedFailures: 3, recoveredOnRetry: 3,
+    }
+    const timed: GfsState = { ...state, result: state.result && { ...state.result, perf } }
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(JSON.stringify(timed), { status: 200 }))))
+    render(<GfsPanel />)
+    expect(await screen.findByText(/took 12m 34s/)).toBeInTheDocument()
+  })
+
   it('filters by segment', async () => {
     mockApi()
     render(<GfsPanel />)

@@ -21,6 +21,13 @@ function formatWhen(iso: string): string {
   return `${formatISTDate(date)}, ${formatISTTime(date)} IST`
 }
 
+/** 754 -> "12m 34s", 42 -> "42s". */
+function formatDuration(totalSeconds: number): string {
+  const seconds = Math.round(totalSeconds)
+  const minutes = Math.floor(seconds / 60)
+  return minutes > 0 ? `${minutes}m ${seconds % 60}s` : `${seconds}s`
+}
+
 function formatDay(isoDate: string): string {
   return formatISTDate(new Date(`${isoDate}T12:00:00+05:30`))
 }
@@ -114,6 +121,7 @@ export function GfsPanel() {
             </p>
             <p>
               {result.trigger === 'manual' ? 'Run by the developer' : 'Scheduled run'} · {result.scanned} of {result.total} stocks checked
+              {result.perf && <> · took {formatDuration(result.perf.totalSeconds)}</>}
               {result.officialClose === true && <> · NSE official closing prices</>}
             </p>
             {result.officialClose === false && (

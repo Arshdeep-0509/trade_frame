@@ -16,6 +16,23 @@ export interface GfsRow {
   rsiDay: number
 }
 
+export interface GfsPerf {
+  totalSeconds: number
+  nseSyncSeconds: number
+  universeSeconds: number
+  nsePrepareSeconds: number
+  scanSeconds: number
+  /** Summed over the worker threads, so it can exceed scanSeconds. */
+  fetchSeconds: number
+  computeSeconds: number
+  rateLimitRetries: number
+  workers: number
+  lowestConcurrency: number
+  skippedInactive: number
+  retriedFailures: number
+  recoveredOnRetry: number
+}
+
 export interface GfsResult {
   rows: GfsRow[]
   total: number
@@ -28,6 +45,8 @@ export interface GfsResult {
   errors: string[]
   /** True: the latest day's closes are NSE's official ones (bhavcopy). False: Master Trust's, until NSE publishes. */
   officialClose?: boolean
+  /** How the run went: seconds per phase, Master Trust rate limits, stocks skipped or retried. */
+  perf?: GfsPerf
   trigger: 'schedule' | 'manual'
   startedAt: string
   finishedAt: string
