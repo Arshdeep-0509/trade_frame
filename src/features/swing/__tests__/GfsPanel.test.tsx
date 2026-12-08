@@ -16,10 +16,10 @@ function session(role: Role): AuthSession {
 }
 
 const state: GfsState = {
-  rules: { rsiPeriod: 14, monthAbove: 60, week: [58, 63], day: [38, 42], runAt: '16:00' },
+  rules: { rsiPeriod: 14, monthAbove: 60, week: [58, 63], day: [38, 42], runAt: '20:00' },
   running: null,
   lastError: null,
-  nextRunAt: '2026-12-07T16:00:00+05:30',
+  nextRunAt: '2026-12-07T20:00:00+05:30',
   result: {
     rows: [
       { symbol: 'AAA', name: 'Aaa Ltd', segment: 'F&O', token: '1', close: 1500.5, candleDate: '2026-12-04', rsiMonth: 65.12, rsiWeek: 60.5, rsiDay: 40.25 },
@@ -33,8 +33,9 @@ const state: GfsState = {
     asOf: '2026-12-04',
     errors: [],
     trigger: 'schedule',
-    startedAt: '2026-12-04T16:00:00+05:30',
-    finishedAt: '2026-12-04T16:03:00+05:30',
+    startedAt: '2026-12-04T20:00:00+05:30',
+    finishedAt: '2026-12-04T20:03:00+05:30',
+    officialClose: true,
   },
 }
 
@@ -68,6 +69,17 @@ describe('GfsPanel', () => {
     expect(cells.getByText('40.25')).toBeInTheDocument()
     expect(screen.getByText('RSI(14) above 60')).toBeInTheDocument()
     expect(screen.getByText(/9 of 10 stocks checked/)).toBeInTheDocument()
+    expect(screen.getByText(/Latest RSI calculated 04 Dec 2026, 20:03/)).toBeInTheDocument()
+    expect(screen.getByText(/Runs every trading day at 20:00 IST/)).toBeInTheDocument()
+    expect(screen.getByText(/NSE official closing prices/)).toBeInTheDocument()
+  })
+
+  it('says when the latest day is not yet on official prices', async () => {
+    const provisional: GfsState = { ...state, result: state.result && { ...state.result, officialClose: false } }
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(JSON.stringify(provisional), { status: 200 }))))
+    render(<GfsPanel />)
+    expect(await screen.findByText(/NSE hadn't published the day's official prices yet/)).toBeInTheDocument()
+    expect(screen.queryByText(/NSE official closing prices/)).toBeNull()
   })
 
   it('filters by segment', async () => {

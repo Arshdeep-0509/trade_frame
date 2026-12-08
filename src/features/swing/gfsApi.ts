@@ -26,6 +26,8 @@ export interface GfsResult {
   /** The newest daily candle seen in the run (YYYY-MM-DD), or null. */
   asOf: string | null
   errors: string[]
+  /** True: the latest day's closes are NSE's official ones (bhavcopy). False: Master Trust's, until NSE publishes. */
+  officialClose?: boolean
   trigger: 'schedule' | 'manual'
   startedAt: string
   finishedAt: string

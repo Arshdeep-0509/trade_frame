@@ -45,7 +45,7 @@ export function GfsPanel() {
     [],
   )
 
-  // Polls quickly while a run is going (its progress), slowly otherwise (to pick up the 16:00 run).
+  // Polls quickly while a run is going (its progress), slowly otherwise (to pick up the daily run).
   // Keyed on a boolean: `running` is a new object on every poll, which would restart this each time.
   const running = state?.running ?? null
   const isRunning = running !== null
@@ -107,10 +107,22 @@ export function GfsPanel() {
         {running ? (
           <RunProgress done={running.done} total={running.total} trigger={running.trigger} />
         ) : result ? (
-          <p>
-            Last run {formatWhen(result.finishedAt)} ({result.trigger === 'manual' ? 'run by the developer' : 'scheduled'})
-            {result.asOf && <> · prices as of {formatDay(result.asOf)}</>} · {result.scanned} of {result.total} stocks checked
-          </p>
+          <>
+            <p className="text-sm font-medium text-text-primary">
+              Latest RSI calculated {formatWhen(result.finishedAt)}
+              {result.asOf && <> from the closing prices of {formatDay(result.asOf)}</>}
+            </p>
+            <p>
+              {result.trigger === 'manual' ? 'Run by the developer' : 'Scheduled run'} · {result.scanned} of {result.total} stocks checked
+              {result.officialClose === true && <> · NSE official closing prices</>}
+            </p>
+            {result.officialClose === false && (
+              <p className="text-warning">
+                NSE hadn't published the day's official prices yet, so the latest day uses Master Trust's prices. This
+                updates by itself once NSE publishes them.
+              </p>
+            )}
+          </>
         ) : (
           state && <p>Not run yet.</p>
         )}
