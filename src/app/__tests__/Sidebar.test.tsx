@@ -65,7 +65,7 @@ describe('Sidebar Swing Trade dropdown', () => {
 
     fireEvent.click(toggle)
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByRole('link', { name: 'Short term Future Strategy' })).toHaveAttribute('href', '/swing-trade/grandfather-father-son')
+    expect(screen.getByRole('link', { name: 'Short term Future Strategy' })).toHaveAttribute('href', '/swing-trade/short-term-future-strategy')
     expect(screen.getByRole('link', { name: '6 Figure Strategy' })).toHaveAttribute('href', '/swing-trade/six-figure')
 
     fireEvent.click(toggle)

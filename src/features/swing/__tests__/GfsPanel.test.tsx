@@ -67,6 +67,25 @@ describe('GfsPanel', () => {
     expect(cells.getByText('65.12')).toBeInTheDocument()
     expect(cells.getByText('60.50')).toBeInTheDocument()
     expect(cells.getByText('40.25')).toBeInTheDocument()
+  })
+
+  it('hides the rules and the run details from everyone but the developer', async () => {
+    const failed: GfsState = { ...state, lastError: 'RuntimeError: boom' }
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(JSON.stringify(failed), { status: 200 }))))
+    render(<GfsPanel />)
+    await screen.findByText('AAA')
+    expect(screen.queryByRole('region', { name: 'Rules' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Run details' })).toBeNull()
+    expect(screen.queryByText('RSI(14) above 60')).toBeNull()
+    expect(screen.queryByText(/stocks checked/)).toBeNull()
+    expect(screen.queryByText(/The last run failed/)).toBeNull()
+  })
+
+  it('shows the developer the rules and the run details', async () => {
+    useAuthStore.setState({ session: session('super_admin') })
+    mockApi()
+    render(<GfsPanel />)
+    await screen.findByText('AAA')
     expect(screen.getByText('RSI(14) above 60')).toBeInTheDocument()
     expect(screen.getByText(/9 of 10 stocks checked/)).toBeInTheDocument()
     expect(screen.getByText(/Latest RSI calculated 04 Dec 2026, 20:03/)).toBeInTheDocument()
@@ -75,6 +94,7 @@ describe('GfsPanel', () => {
   })
 
   it('says when the latest day is not yet on official prices', async () => {
+    useAuthStore.setState({ session: session('super_admin') })
     const provisional: GfsState = { ...state, result: state.result && { ...state.result, officialClose: false } }
     vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(JSON.stringify(provisional), { status: 200 }))))
     render(<GfsPanel />)
@@ -83,6 +103,7 @@ describe('GfsPanel', () => {
   })
 
   it('shows how long the run took', async () => {
+    useAuthStore.setState({ session: session('super_admin') })
     const perf = {
       totalSeconds: 754.2, nseSyncSeconds: 3, universeSeconds: 1, nsePrepareSeconds: 0.2, scanSeconds: 750,
       fetchSeconds: 5800, computeSeconds: 40, rateLimitRetries: 12, workers: 8, lowestConcurrency: 4,

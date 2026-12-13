@@ -32,7 +32,8 @@ function formatDay(isoDate: string): string {
   return formatISTDate(new Date(`${isoDate}T12:00:00+05:30`))
 }
 
-/** /swing-trade/grandfather-father-son — Short term Future Strategy: the stocks whose monthly, weekly and daily RSI all meet the rules. */
+/** /swing-trade/short-term-future-strategy — Short term Future Strategy: the stocks whose monthly, weekly and daily RSI all meet
+ * the rules. The rules and the run details are shown to the developer only; everyone else sees the list. */
 export function GfsPanel() {
   const isDeveloper = useAuthStore((s) => s.session?.user.role === DEVELOPER_ROLE)
   const [state, setState] = useState<GfsState | null>(null)
@@ -102,7 +103,7 @@ export function GfsPanel() {
         </div>
       </div>
 
-      {rules && (
+      {isDeveloper && rules && (
         <section aria-label="Rules" className="grid gap-2 sm:grid-cols-3">
           <RuleCard title="Monthly" text={`RSI(${rules.rsiPeriod}) above ${rules.monthAbove}`} />
           <RuleCard title="Weekly" text={`RSI(${rules.rsiPeriod}) ${rules.week[0]} to ${rules.week[1]}`} />
@@ -110,45 +111,47 @@ export function GfsPanel() {
         </section>
       )}
 
-      <section className="flex flex-col gap-1 rounded-lg border border-border bg-panel px-4 py-3 text-xs text-text-secondary">
-        {running ? (
-          <RunProgress done={running.done} total={running.total} trigger={running.trigger} />
-        ) : result ? (
-          <>
-            <p className="text-sm font-medium text-text-primary">
-              Latest RSI calculated {formatWhen(result.finishedAt)}
-              {result.asOf && <> from the closing prices of {formatDay(result.asOf)}</>}
-            </p>
-            <p>
-              {result.trigger === 'manual' ? 'Run by the developer' : 'Scheduled run'} · {result.scanned} of {result.total} stocks checked
-              {result.perf && <> · took {formatDuration(result.perf.totalSeconds)}</>}
-              {result.officialClose === true && <> · NSE official closing prices</>}
-            </p>
-            {result.officialClose === false && (
-              <p className="text-warning">
-                NSE hadn't published the day's official prices yet, so the latest day uses Master Trust's prices. This
-                updates by itself once NSE publishes them.
+      {isDeveloper && (
+        <section aria-label="Run details" className="flex flex-col gap-1 rounded-lg border border-border bg-panel px-4 py-3 text-xs text-text-secondary">
+          {running ? (
+            <RunProgress done={running.done} total={running.total} trigger={running.trigger} />
+          ) : result ? (
+            <>
+              <p className="text-sm font-medium text-text-primary">
+                Latest RSI calculated {formatWhen(result.finishedAt)}
+                {result.asOf && <> from the closing prices of {formatDay(result.asOf)}</>}
               </p>
-            )}
-          </>
-        ) : (
-          state && <p>Not run yet.</p>
-        )}
-        {result && !running && (result.notEnoughHistory > 0 || result.noRecentData > 0 || result.failed > 0) && (
-          <p className="text-text-muted">
-            {result.notEnoughHistory > 0 && <>{result.notEnoughHistory} without enough history for a monthly RSI. </>}
-            {result.noRecentData > 0 && <>{result.noRecentData} with no recent trading. </>}
-            {result.failed > 0 && <>{result.failed} could not be loaded.</>}
-          </p>
-        )}
-        {state?.nextRunAt && rules && (
-          <p className="text-text-muted">
-            Runs every trading day at {rules.runAt} IST. Next: {formatWhen(state.nextRunAt)}.
-          </p>
-        )}
-      </section>
+              <p>
+                {result.trigger === 'manual' ? 'Run by the developer' : 'Scheduled run'} · {result.scanned} of {result.total} stocks checked
+                {result.perf && <> · took {formatDuration(result.perf.totalSeconds)}</>}
+                {result.officialClose === true && <> · NSE official closing prices</>}
+              </p>
+              {result.officialClose === false && (
+                <p className="text-warning">
+                  NSE hadn't published the day's official prices yet, so the latest day uses Master Trust's prices. This
+                  updates by itself once NSE publishes them.
+                </p>
+              )}
+            </>
+          ) : (
+            state && <p>Not run yet.</p>
+          )}
+          {result && !running && (result.notEnoughHistory > 0 || result.noRecentData > 0 || result.failed > 0) && (
+            <p className="text-text-muted">
+              {result.notEnoughHistory > 0 && <>{result.notEnoughHistory} without enough history for a monthly RSI. </>}
+              {result.noRecentData > 0 && <>{result.noRecentData} with no recent trading. </>}
+              {result.failed > 0 && <>{result.failed} could not be loaded.</>}
+            </p>
+          )}
+          {state?.nextRunAt && rules && (
+            <p className="text-text-muted">
+              Runs every trading day at {rules.runAt} IST. Next: {formatWhen(state.nextRunAt)}.
+            </p>
+          )}
+        </section>
+      )}
 
-      {(error ?? state?.lastError) && (
+      {(error ?? (isDeveloper ? state?.lastError : null)) && (
         <p role="alert" className="rounded border border-bearish/40 bg-bearish/10 px-3 py-2 text-xs text-bearish-text">
           {error ?? `The last run failed: ${state?.lastError}`}
         </p>
