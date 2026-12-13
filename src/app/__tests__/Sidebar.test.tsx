@@ -61,15 +61,15 @@ describe('Sidebar Swing Trade dropdown', () => {
     renderAt('/rsi-ha')
     const toggle = screen.getByRole('button', { name: /Swing Trade/ })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.queryByRole('link', { name: 'Grandfather-Father-Son' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Short term Future Strategy' })).toBeNull()
 
     fireEvent.click(toggle)
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByRole('link', { name: 'Grandfather-Father-Son' })).toHaveAttribute('href', '/swing-trade/grandfather-father-son')
+    expect(screen.getByRole('link', { name: 'Short term Future Strategy' })).toHaveAttribute('href', '/swing-trade/grandfather-father-son')
     expect(screen.getByRole('link', { name: '6 Figure Strategy' })).toHaveAttribute('href', '/swing-trade/six-figure')
 
     fireEvent.click(toggle)
-    expect(screen.queryByRole('link', { name: 'Grandfather-Father-Son' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Short term Future Strategy' })).toBeNull()
   })
 
   it('starts open on a strategy page', () => {

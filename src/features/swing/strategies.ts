@@ -5,7 +5,7 @@ export interface SwingStrategy {
 }
 
 export const SWING_STRATEGIES: readonly SwingStrategy[] = [
-  { slug: 'grandfather-father-son', label: 'Grandfather-Father-Son' },
+  { slug: 'grandfather-father-son', label: 'Short term Future Strategy' },
   { slug: 'six-figure', label: '6 Figure Strategy' },
 ]
 

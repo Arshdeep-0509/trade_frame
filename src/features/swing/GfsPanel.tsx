@@ -32,7 +32,7 @@ function formatDay(isoDate: string): string {
   return formatISTDate(new Date(`${isoDate}T12:00:00+05:30`))
 }
 
-/** /swing-trade/grandfather-father-son — the stocks whose monthly, weekly and daily RSI all meet the rules. */
+/** /swing-trade/grandfather-father-son — Short term Future Strategy: the stocks whose monthly, weekly and daily RSI all meet the rules. */
 export function GfsPanel() {
   const isDeveloper = useAuthStore((s) => s.session?.user.role === DEVELOPER_ROLE)
   const [state, setState] = useState<GfsState | null>(null)
@@ -89,7 +89,7 @@ export function GfsPanel() {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-4 p-4 md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-lg font-semibold text-text-primary">Grandfather-Father-Son</h1>
+        <h1 className="text-lg font-semibold text-text-primary">Short term Future Strategy</h1>
         <div className="flex items-center gap-2">
           <Button size="sm" variant="ghost" onClick={() => void refresh()} aria-label="Refresh">
             <RefreshCw className="h-3.5 w-3.5" />
@@ -104,9 +104,9 @@ export function GfsPanel() {
 
       {rules && (
         <section aria-label="Rules" className="grid gap-2 sm:grid-cols-3">
-          <RuleCard title="Grandfather · Monthly" text={`RSI(${rules.rsiPeriod}) above ${rules.monthAbove}`} />
-          <RuleCard title="Father · Weekly" text={`RSI(${rules.rsiPeriod}) ${rules.week[0]} to ${rules.week[1]}`} />
-          <RuleCard title="Son · Daily" text={`RSI(${rules.rsiPeriod}) ${rules.day[0]} to ${rules.day[1]}`} />
+          <RuleCard title="Monthly" text={`RSI(${rules.rsiPeriod}) above ${rules.monthAbove}`} />
+          <RuleCard title="Weekly" text={`RSI(${rules.rsiPeriod}) ${rules.week[0]} to ${rules.week[1]}`} />
+          <RuleCard title="Daily" text={`RSI(${rules.rsiPeriod}) ${rules.day[0]} to ${rules.day[1]}`} />
         </section>
       )}
 

@@ -1,4 +1,4 @@
-/** Client for the backend's /api/swing/gfs (swing_gfs.py) — the Grandfather-Father-Son RSI screener. */
+/** Client for the backend's /api/swing/gfs (swing_gfs.py) — the Short term Future Strategy RSI screener. */
 import { apiRequest } from '../auth/authFetch'
 
 export type GfsSegment = 'F&O' | 'Equity'
