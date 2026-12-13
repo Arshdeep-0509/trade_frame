@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { createScreenerStore, type ScreenerStore } from '../../../store/screenerStore'
 import { SignalsTable } from '../SignalsTable'
 import type { ScannerFeedEvent, ScannerFeedListener, SignalRow } from '../scannerFeed'
@@ -34,13 +34,13 @@ function emit(event: ScannerFeedEvent) {
 afterEach(() => localStorage.clear())
 
 describe('SignalsTable', () => {
-  it('offers the four timeframes, the two markets and full screen, and nothing else', () => {
+  it('offers the four timeframes, and the two markets, and nothing else', () => {
     setup()
     const select = screen.getByRole('combobox', { name: 'Timeframe' })
     expect(within(select).getAllByRole('option').map((o) => o.textContent)).toEqual(['3 min', '5 min', '15 min', '1 day'])
     expect(screen.getAllByRole('combobox')).toHaveLength(1)
     expect(screen.queryByRole('textbox')).toBeNull()
-    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['NSE', 'NFO', 'Full screen'])
+    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['NSE', 'NFO'])
   })
 
   it('has no LTP or Chg % column, and shows RSI as a number', () => {
@@ -98,40 +98,6 @@ describe('SignalsTable', () => {
     })
   })
 
-  describe('full screen', () => {
-    afterEach(() => {
-      Object.defineProperty(document, 'fullscreenElement', { configurable: true, value: null })
-    })
-
-    it('fills the screen with the page, and the button then offers the way back', () => {
-      setup()
-      const request = vi.fn(() => Promise.resolve())
-      const page = screen.getByRole('button', { name: 'Full screen' }).closest('.bg-surface') as HTMLElement
-      page.requestFullscreen = request
-      fireEvent.click(screen.getByRole('button', { name: 'Full screen' }))
-      expect(request).toHaveBeenCalledTimes(1)
-
-      Object.defineProperty(document, 'fullscreenElement', { configurable: true, value: page })
-      act(() => void document.dispatchEvent(new Event('fullscreenchange')))
-      const exit = vi.fn(() => Promise.resolve())
-      document.exitFullscreen = exit
-      fireEvent.click(screen.getByRole('button', { name: 'Exit full screen' }))
-      expect(exit).toHaveBeenCalledTimes(1)
-    })
-
-    it('notices when Escape leaves full screen', () => {
-      setup()
-      const page = screen.getByRole('button', { name: 'Full screen' }).closest('.bg-surface') as HTMLElement
-      Object.defineProperty(document, 'fullscreenElement', { configurable: true, value: page })
-      act(() => void document.dispatchEvent(new Event('fullscreenchange')))
-      expect(screen.getByRole('button', { name: 'Exit full screen' })).toBeTruthy()
-
-      Object.defineProperty(document, 'fullscreenElement', { configurable: true, value: null })
-      act(() => void document.dispatchEvent(new Event('fullscreenchange')))
-      expect(screen.getByRole('button', { name: 'Full screen' })).toBeTruthy()
-    })
-  })
-
   it('shows the date on the 1 day timeframe', () => {
     setup()
     fireEvent.change(screen.getByRole('combobox', { name: 'Timeframe' }), { target: { value: '1day' } })
@@ -186,7 +152,7 @@ describe('SignalsTable MCX tab', () => {
 
   it('adds an MCX tab that connects only when opened and shows commodity futures', () => {
     const { connected, emitMcx } = setupWithMcx()
-    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['NSE', 'NFO', 'MCX', 'Full screen'])
+    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['NSE', 'NFO', 'MCX'])
     expect(connected).toEqual(['NSE'])
 
     emit(scan([row()]))

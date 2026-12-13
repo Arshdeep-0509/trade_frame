@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
-import { AlertTriangle, Maximize2, Minimize2 } from 'lucide-react'
-import { IconButton } from '../../components/ui/IconButton'
+import { useEffect, useState } from 'react'
+import { AlertTriangle } from 'lucide-react'
 import { Select } from '../../components/ui/Select'
 import { cn } from '../../lib/cn'
 import { formatISTDate, formatISTTime } from '../../lib/formatters'
@@ -114,24 +113,6 @@ function EmptyState({ store, market }: { store: ScreenerStore; market: Market })
   )
 }
 
-function useFullScreen(target: RefObject<HTMLElement | null>): { active: boolean; toggle: () => void } {
-  const [active, setActive] = useState(false)
-
-  useEffect(() => {
-    // Also fires when the browser leaves full screen by itself, on Escape.
-    const sync = () => setActive(document.fullscreenElement === target.current)
-    document.addEventListener('fullscreenchange', sync)
-    return () => document.removeEventListener('fullscreenchange', sync)
-  }, [target])
-
-  function toggle(): void {
-    const request = active ? document.exitFullscreen() : target.current?.requestFullscreen()
-    request?.catch(() => {}) // refused by the browser: the page simply stays as it is
-  }
-
-  return { active, toggle }
-}
-
 /**
  * `store` is the NSE/NFO scanner. `mcxStore`, when given, adds the MCX tab: the server's
  * separate commodity scanner, which runs on MCX hours and is only connected while its tab is open.
@@ -158,8 +139,6 @@ export function SignalsTable({
   const candleInterval = active((s) => s.candleInterval)
   const daily = isDailyInterval(candleInterval)
   const rows = allRows.filter((row) => row.exchange === market)
-  const page = useRef<HTMLDivElement>(null)
-  const fullScreen = useFullScreen(page)
 
   useEffect(() => {
     store.getState().start()
@@ -181,7 +160,7 @@ export function SignalsTable({
   }
 
   return (
-    <div ref={page} className="flex h-full flex-col bg-surface">
+    <div className="flex h-full flex-col bg-surface">
       <div className="flex flex-wrap items-center gap-3 border-b border-border bg-panel px-3 py-1.5">
         <Select aria-label="Timeframe" value={candleInterval} onChange={(e) => setCandleInterval(e.target.value)}>
           {CANDLE_INTERVAL_OPTIONS.map((option) => (
@@ -207,9 +186,6 @@ export function SignalsTable({
           ))}
         </div>
         <CandleTimer candleInterval={candleInterval} venue={mcx ? 'MCX' : 'NSE'} />
-        <IconButton aria-label={fullScreen.active ? 'Exit full screen' : 'Full screen'} title={fullScreen.active ? 'Exit full screen' : 'Full screen'} onClick={fullScreen.toggle} className="ml-auto">
-          {fullScreen.active ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
-        </IconButton>
       </div>
 
       <Failures store={active} />

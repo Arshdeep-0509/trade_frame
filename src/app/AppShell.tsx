@@ -2,10 +2,10 @@ import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { PanelErrorBoundary } from '../components/ui/PanelErrorBoundary'
 import { useUiStore } from '../store/uiStore'
-import { MobilePageTabs } from './MobilePageTabs'
 import { ShortcutsOverlay } from './ShortcutsOverlay'
 import { useGlobalShortcuts } from './useGlobalShortcuts'
 import { TopBar } from './TopBar'
+import { MobileSidebar, Sidebar } from './Sidebar'
 import { StatusBar } from './StatusBar'
 
 export function AppShell() {
@@ -26,9 +26,8 @@ export function AppShell() {
     // way dvh does.
     <div className="flex h-dvh min-w-0 flex-col overflow-hidden bg-surface">
       <TopBar />
-      <MobilePageTabs />
-      {/* The panel chips (Watchlists, Parameters, Alerts, History) belong to the screener: on a phone they'd only crowd the other pages. */}
       <div className="flex min-h-0 flex-1">
+        <Sidebar />
         <main className="min-w-0 flex-1 overflow-y-auto">
           <PanelErrorBoundary panelName="Screener">
             <Outlet />
@@ -39,6 +38,7 @@ export function AppShell() {
       <footer role="contentinfo" className="border-t border-border bg-surface px-4 py-1 text-center text-[10px] text-text-muted">
         Market data from Master Trust via mastertrust_intraday_api.py. Not investment advice.
       </footer>
+      <MobileSidebar />
       <ShortcutsOverlay />
     </div>
   )
