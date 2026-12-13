@@ -19,6 +19,7 @@ export interface PageLink {
  */
 export function usePageLinks(): PageLink[] {
   const role = useAuthStore((s) => s.session?.user.role ?? null)
+  const isDeveloper = role === DEVELOPER_ROLE
   return [
     { to: '/rsi-ha', label: 'Screener', icon: BarChart3 },
     { to: '/intraday', label: 'Intraday', icon: Activity },
@@ -26,11 +27,15 @@ export function usePageLinks(): PageLink[] {
       to: SWING_TRADE_PATH,
       label: 'Swing Trade',
       icon: TrendingUp,
-      children: SWING_STRATEGIES.map((s) => ({ to: swingStrategyPath(s.slug), label: s.label })),
+      children: SWING_STRATEGIES.filter((s) => isDeveloper || !s.developerOnly).map((s) => ({
+        to: swingStrategyPath(s.slug),
+        label: s.label,
+      })),
     },
-    { to: '/algo-trade', label: 'Algo Trade', icon: Bot },
+    // Algo Trade (and the 6 Figure swing strategy, above): the developer only, for now.
+    ...(isDeveloper ? [{ to: '/algo-trade', label: 'Algo Trade', icon: Bot }] : []),
     // User management: the developer and admins. The Master Trust login: the developer only.
-    ...(role === DEVELOPER_ROLE || role === 'admin' ? [{ to: '/users', label: 'Users', icon: Users }] : []),
-    ...(role === DEVELOPER_ROLE ? [{ to: '/master-trust', label: 'Master Trust', icon: KeyRound }] : []),
+    ...(isDeveloper || role === 'admin' ? [{ to: '/users', label: 'Users', icon: Users }] : []),
+    ...(isDeveloper ? [{ to: '/master-trust', label: 'Master Trust', icon: KeyRound }] : []),
   ]
 }

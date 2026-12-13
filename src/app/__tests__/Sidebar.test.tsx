@@ -1,7 +1,20 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { Role } from '../../features/auth/authApi'
+import { useAuthStore } from '../../features/auth/authStore'
 import { Sidebar } from '../Sidebar'
+
+function logInAs(role: Role) {
+  useAuthStore.setState({
+    session: {
+      accessToken: 't',
+      tokenType: 'bearer',
+      expiresAt: Date.now() + 60_000,
+      user: { id: 1, role, email: 'a@b.co', phone: null, canCreateAdmins: false },
+    },
+  })
+}
 
 function renderAt(path: string) {
   render(
@@ -55,9 +68,13 @@ describe('Sidebar full screen', () => {
 })
 
 describe('Sidebar Swing Trade dropdown', () => {
-  afterEach(() => localStorage.clear())
+  afterEach(() => {
+    localStorage.clear()
+    useAuthStore.setState({ session: null })
+  })
 
   it('opens and closes the list of strategies', () => {
+    logInAs('super_admin')
     renderAt('/rsi-ha')
     const toggle = screen.getByRole('button', { name: /Swing Trade/ })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
@@ -77,8 +94,18 @@ describe('Sidebar Swing Trade dropdown', () => {
     expect(screen.getByRole('button', { name: /Swing Trade/ })).toHaveAttribute('aria-expanded', 'true')
   })
 
-  it('links to Algo Trade', () => {
+  it('links the developer to Algo Trade', () => {
+    logInAs('super_admin')
     renderAt('/rsi-ha')
     expect(screen.getByRole('link', { name: 'Algo Trade' })).toHaveAttribute('href', '/algo-trade')
+  })
+
+  it.each(['user', 'admin'] as const)('hides Algo Trade and the 6 Figure Strategy from %s', (role) => {
+    logInAs(role)
+    renderAt('/rsi-ha')
+    fireEvent.click(screen.getByRole('button', { name: /Swing Trade/ }))
+    expect(screen.getByRole('link', { name: 'Short term Future Strategy' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: '6 Figure Strategy' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Algo Trade' })).toBeNull()
   })
 })
