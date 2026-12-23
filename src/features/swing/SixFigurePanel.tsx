@@ -39,7 +39,8 @@ function formatDay(isoDate: string): string {
 
 /** /swing-trade/six-figure — 6 Figure Strategy: stocks whose monthly RSI is in the band and whose latest weekly
  * candle forms a bullish pattern, with the future and ATM call for F&O stocks. The developer and admins can run it
- * and see the monthly RSI; only the developer sees the rules and the run details. */
+ * and see the pattern, week, close and monthly RSI columns (a user sees only symbol, segment and the contracts); only
+ * the developer sees the rules and the run details. */
 export function SixFigurePanel() {
   const role = useAuthStore((s) => s.session?.user.role ?? null)
   const isDeveloper = role === DEVELOPER_ROLE
@@ -200,10 +201,14 @@ export function SixFigurePanel() {
                   <tr>
                     <TableHeaderCell className="py-2">Symbol</TableHeaderCell>
                     <TableHeaderCell className="py-2">Segment</TableHeaderCell>
-                    <TableHeaderCell className="py-2">Pattern</TableHeaderCell>
-                    <TableHeaderCell className="py-2">Week</TableHeaderCell>
-                    <TableHeaderCell className="py-2 text-right">Close</TableHeaderCell>
-                    {isStaff && <TableHeaderCell className="py-2 text-right">Monthly RSI</TableHeaderCell>}
+                    {isStaff && (
+                      <>
+                        <TableHeaderCell className="py-2">Pattern</TableHeaderCell>
+                        <TableHeaderCell className="py-2">Week</TableHeaderCell>
+                        <TableHeaderCell className="py-2 text-right">Close</TableHeaderCell>
+                        <TableHeaderCell className="py-2 text-right">Monthly RSI</TableHeaderCell>
+                      </>
+                    )}
                     {showFno && (
                       <>
                         <TableHeaderCell className="py-2">Future</TableHeaderCell>
@@ -224,20 +229,24 @@ export function SixFigurePanel() {
                       <TableCell className="py-2">
                         <Badge variant={row.segment === 'F&O' ? 'neutral' : 'default'}>{row.segment}</Badge>
                       </TableCell>
-                      <TableCell className="py-2">
-                        <div className="flex flex-wrap gap-1">
-                          {row.patterns.map((pattern) => (
-                            <Badge key={pattern} variant="bullish">
-                              {pattern}
-                            </Badge>
-                          ))}
-                        </div>
-                      </TableCell>
-                      <TableCell className="py-2 whitespace-nowrap text-xs text-text-secondary">
-                        {formatDay(row.weekStart)} – {formatDay(row.weekEnd)}
-                      </TableCell>
-                      <TableCell className="py-2 text-right font-mono tabular-nums">{formatNumber(row.close)}</TableCell>
-                      {isStaff && <TableCell className="py-2 text-right font-mono tabular-nums">{formatNumber(row.rsiMonth)}</TableCell>}
+                      {isStaff && (
+                        <>
+                          <TableCell className="py-2">
+                            <div className="flex flex-wrap gap-1">
+                              {row.patterns.map((pattern) => (
+                                <Badge key={pattern} variant="bullish">
+                                  {pattern}
+                                </Badge>
+                              ))}
+                            </div>
+                          </TableCell>
+                          <TableCell className="py-2 whitespace-nowrap text-xs text-text-secondary">
+                            {formatDay(row.weekStart)} – {formatDay(row.weekEnd)}
+                          </TableCell>
+                          <TableCell className="py-2 text-right font-mono tabular-nums">{formatNumber(row.close)}</TableCell>
+                          <TableCell className="py-2 text-right font-mono tabular-nums">{formatNumber(row.rsiMonth)}</TableCell>
+                        </>
+                      )}
                       {showFno && (
                         <>
                           <TableCell className="py-2">
