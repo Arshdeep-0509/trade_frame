@@ -4,13 +4,11 @@ export interface SwingStrategy {
   label: string
   /** Listed in the sidebar for the developer only. */
   developerOnly?: boolean
-  /** Listed in the sidebar for the developer and admins only. */
-  staffOnly?: boolean
 }
 
 export const SWING_STRATEGIES: readonly SwingStrategy[] = [
   { slug: 'short-term-future-strategy', label: 'Short term Future Strategy' },
-  { slug: 'six-figure', label: '6 Figure Strategy', staffOnly: true },
+  { slug: 'six-figure', label: '6 Figure Strategy' },
 ]
 
 export const SWING_TRADE_PATH = '/swing-trade'

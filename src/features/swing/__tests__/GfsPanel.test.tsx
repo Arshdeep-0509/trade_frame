@@ -57,16 +57,33 @@ describe('GfsPanel', () => {
     useAuthStore.setState({ session: null })
   })
 
-  it('lists the matching stocks with their three RSIs', async () => {
+  it('lists the matching stocks without their RSIs for everyone but the developer', async () => {
     mockApi()
     render(<GfsPanel />)
     const row = (await screen.findByText('AAA')).closest('tr')
     expect(row).not.toBeNull()
     const cells = within(row as HTMLElement)
     expect(cells.getByText('F&O')).toBeInTheDocument()
+    expect(cells.getByText('1,500.50')).toBeInTheDocument()
+    expect(cells.queryByText('65.12')).toBeNull()
+    expect(cells.queryByText('60.50')).toBeNull()
+    expect(cells.queryByText('40.25')).toBeNull()
+    expect(screen.queryByRole('columnheader', { name: 'Monthly RSI' })).toBeNull()
+    expect(screen.queryByRole('columnheader', { name: 'Weekly RSI' })).toBeNull()
+    expect(screen.queryByRole('columnheader', { name: 'Daily RSI' })).toBeNull()
+  })
+
+  it('shows the developer the three RSIs', async () => {
+    useAuthStore.setState({ session: session('super_admin') })
+    mockApi()
+    render(<GfsPanel />)
+    const row = (await screen.findByText('AAA')).closest('tr')
+    expect(row).not.toBeNull()
+    const cells = within(row as HTMLElement)
     expect(cells.getByText('65.12')).toBeInTheDocument()
     expect(cells.getByText('60.50')).toBeInTheDocument()
     expect(cells.getByText('40.25')).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Monthly RSI' })).toBeInTheDocument()
   })
 
   it('hides the rules and the run details from everyone but the developer', async () => {
