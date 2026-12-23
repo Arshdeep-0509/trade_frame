@@ -78,7 +78,25 @@ describe('SixFigurePanel', () => {
     useAuthStore.setState({ session: null })
   })
 
+  it('shows a user only the symbol, segment, future and ATM call', async () => {
+    mockApi()
+    render(<SixFigurePanel />)
+    const row = (await screen.findByText('AAA')).closest('tr')
+    expect(row).not.toBeNull()
+    const cells = within(row as HTMLElement)
+    expect(cells.getByText('F&O')).toBeInTheDocument()
+    expect(cells.getByText('AAA27JANFUT')).toBeInTheDocument()
+    expect(cells.getByText('AAA27JAN1500CE')).toBeInTheDocument()
+    for (const header of ['Pattern', 'Week', 'Close', 'Monthly RSI']) {
+      expect(screen.queryByRole('columnheader', { name: header })).toBeNull()
+    }
+    expect(cells.queryByText('Hammer')).toBeNull()
+    expect(cells.queryByText('1,500.50')).toBeNull()
+    expect(cells.queryByText('39.12')).toBeNull()
+  })
+
   it('lists each match with its patterns, future and ATM call', async () => {
+    useAuthStore.setState({ session: session('admin') })
     mockApi()
     render(<SixFigurePanel />)
     const row = (await screen.findByText('AAA')).closest('tr')
