@@ -100,12 +100,20 @@ describe('Sidebar Swing Trade dropdown', () => {
     expect(screen.getByRole('link', { name: 'Algo Trade' })).toHaveAttribute('href', '/algo-trade')
   })
 
-  it.each(['user', 'admin'] as const)('hides Algo Trade and the 6 Figure Strategy from %s', (role) => {
-    logInAs(role)
+  it('hides Algo Trade and the 6 Figure Strategy from a user', () => {
+    logInAs('user')
     renderAt('/rsi-ha')
     fireEvent.click(screen.getByRole('button', { name: /Swing Trade/ }))
     expect(screen.getByRole('link', { name: 'Short term Future Strategy' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: '6 Figure Strategy' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Algo Trade' })).toBeNull()
+  })
+
+  it('shows an admin the 6 Figure Strategy (they can run it) but not Algo Trade', () => {
+    logInAs('admin')
+    renderAt('/rsi-ha')
+    fireEvent.click(screen.getByRole('button', { name: /Swing Trade/ }))
+    expect(screen.getByRole('link', { name: '6 Figure Strategy' })).toHaveAttribute('href', '/swing-trade/six-figure')
     expect(screen.queryByRole('link', { name: 'Algo Trade' })).toBeNull()
   })
 })
