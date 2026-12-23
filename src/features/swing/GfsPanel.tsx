@@ -33,7 +33,8 @@ function formatDay(isoDate: string): string {
 }
 
 /** /swing-trade/short-term-future-strategy — Short term Future Strategy: the stocks whose monthly, weekly and daily RSI all meet
- * the rules. The rules and the run details are shown to the developer only; everyone else sees the list. */
+ * the rules. The rules, the run details and the three RSI columns are shown to the developer only; everyone else sees
+ * the list (symbol, segment, close). */
 export function GfsPanel() {
   const isDeveloper = useAuthStore((s) => s.session?.user.role === DEVELOPER_ROLE)
   const [state, setState] = useState<GfsState | null>(null)
@@ -191,9 +192,13 @@ export function GfsPanel() {
                     <TableHeaderCell className="py-2">Symbol</TableHeaderCell>
                     <TableHeaderCell className="py-2">Segment</TableHeaderCell>
                     <TableHeaderCell className="py-2 text-right">Close</TableHeaderCell>
-                    <TableHeaderCell className="py-2 text-right">Monthly RSI</TableHeaderCell>
-                    <TableHeaderCell className="py-2 text-right">Weekly RSI</TableHeaderCell>
-                    <TableHeaderCell className="py-2 text-right">Daily RSI</TableHeaderCell>
+                    {isDeveloper && (
+                      <>
+                        <TableHeaderCell className="py-2 text-right">Monthly RSI</TableHeaderCell>
+                        <TableHeaderCell className="py-2 text-right">Weekly RSI</TableHeaderCell>
+                        <TableHeaderCell className="py-2 text-right">Daily RSI</TableHeaderCell>
+                      </>
+                    )}
                   </tr>
                 </TableHead>
                 <TableBody>
@@ -209,9 +214,13 @@ export function GfsPanel() {
                         <Badge variant={row.segment === 'F&O' ? 'neutral' : 'default'}>{row.segment}</Badge>
                       </TableCell>
                       <TableCell className="py-2 text-right font-mono tabular-nums">{formatNumber(row.close)}</TableCell>
-                      <TableCell className="py-2 text-right font-mono tabular-nums">{formatNumber(row.rsiMonth)}</TableCell>
-                      <TableCell className="py-2 text-right font-mono tabular-nums">{formatNumber(row.rsiWeek)}</TableCell>
-                      <TableCell className="py-2 text-right font-mono tabular-nums">{formatNumber(row.rsiDay)}</TableCell>
+                      {isDeveloper && (
+                        <>
+                          <TableCell className="py-2 text-right font-mono tabular-nums">{formatNumber(row.rsiMonth)}</TableCell>
+                          <TableCell className="py-2 text-right font-mono tabular-nums">{formatNumber(row.rsiWeek)}</TableCell>
+                          <TableCell className="py-2 text-right font-mono tabular-nums">{formatNumber(row.rsiDay)}</TableCell>
+                        </>
+                      )}
                     </TableRow>
                   ))}
                 </TableBody>
