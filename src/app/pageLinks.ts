@@ -27,12 +27,14 @@ export function usePageLinks(): PageLink[] {
       to: SWING_TRADE_PATH,
       label: 'Swing Trade',
       icon: TrendingUp,
-      children: SWING_STRATEGIES.filter((s) => isDeveloper || !s.developerOnly).map((s) => ({
+      children: SWING_STRATEGIES.filter(
+        (s) => isDeveloper || (!s.developerOnly && (!s.staffOnly || role === 'admin')),
+      ).map((s) => ({
         to: swingStrategyPath(s.slug),
         label: s.label,
       })),
     },
-    // Algo Trade (and the 6 Figure swing strategy, above): the developer only, for now.
+    // Algo Trade: the developer only, for now. (The 6 Figure swing strategy, above: the developer and admins.)
     ...(isDeveloper ? [{ to: '/algo-trade', label: 'Algo Trade', icon: Bot }] : []),
     // User management: the developer and admins. The Master Trust login: the developer only.
     ...(isDeveloper || role === 'admin' ? [{ to: '/users', label: 'Users', icon: Users }] : []),
