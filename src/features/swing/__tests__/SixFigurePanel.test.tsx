@@ -106,8 +106,22 @@ describe('SixFigurePanel', () => {
     expect(screen.queryByText(/The last run failed/)).toBeNull()
   })
 
-  it.each(['super_admin', 'admin'] as const)('shows %s the rules, the run details and the monthly RSI', async (role) => {
-    useAuthStore.setState({ session: session(role) })
+  it('shows an admin the monthly RSI and Run now, but not the rules or the run details', async () => {
+    useAuthStore.setState({ session: session('admin') })
+    respond({ ...state, lastError: 'RuntimeError: boom' })
+    render(<SixFigurePanel />)
+    await screen.findByText('AAA')
+    expect(screen.getByRole('columnheader', { name: 'Monthly RSI' })).toBeInTheDocument()
+    expect(screen.getByText('39.12')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Run now/ })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Rules' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Run details' })).toBeNull()
+    expect(screen.queryByText(/stocks checked/)).toBeNull()
+    expect(screen.queryByText(/The last run failed/)).toBeNull()
+  })
+
+  it('shows the developer the rules, the run details and the monthly RSI', async () => {
+    useAuthStore.setState({ session: session('super_admin') })
     mockApi()
     render(<SixFigurePanel />)
     await screen.findByText('AAA')
@@ -128,11 +142,13 @@ describe('SixFigurePanel', () => {
       expect(fetchMock.mock.calls.some(([url, init]) => String(url).endsWith('/api/swing/six-figure/run') && init?.method === 'POST')).toBe(true),
     )
     expect(await screen.findByRole('button', { name: /Running/ })).toBeDisabled()
-    expect(screen.getByText(/waiting for the Short term Future Strategy run to finish/)).toBeInTheDocument()
+    if (role === 'super_admin') {
+      expect(screen.getByText(/waiting for the Short term Future Strategy run to finish/)).toBeInTheDocument()
+    }
   })
 
-  it('warns when prices are provisional or the week was still forming', async () => {
-    useAuthStore.setState({ session: session('admin') })
+  it('warns the developer when prices are provisional or the week was still forming', async () => {
+    useAuthStore.setState({ session: session('super_admin') })
     respond({ ...state, result: state.result && { ...state.result, officialClose: false, weekComplete: false } })
     render(<SixFigurePanel />)
     expect(await screen.findByText(/NSE hadn't published the day's official prices yet/)).toBeInTheDocument()

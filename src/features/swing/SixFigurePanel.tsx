@@ -39,10 +39,11 @@ function formatDay(isoDate: string): string {
 
 /** /swing-trade/six-figure — 6 Figure Strategy: stocks whose monthly RSI is in the band and whose latest weekly
  * candle forms a bullish pattern, with the future and ATM call for F&O stocks. The developer and admins can run it
- * and see the rules, the run details and the monthly RSI. */
+ * and see the monthly RSI; only the developer sees the rules and the run details. */
 export function SixFigurePanel() {
   const role = useAuthStore((s) => s.session?.user.role ?? null)
-  const isStaff = role === DEVELOPER_ROLE || role === 'admin'
+  const isDeveloper = role === DEVELOPER_ROLE
+  const isStaff = isDeveloper || role === 'admin'
   const [state, setState] = useState<SixFigureState | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [starting, setStarting] = useState(false)
@@ -109,14 +110,14 @@ export function SixFigurePanel() {
         </div>
       </div>
 
-      {isStaff && rules && (
+      {isDeveloper && rules && (
         <section aria-label="Rules" className="grid gap-2 sm:grid-cols-2">
           <RuleCard title="Monthly" text={`RSI(${rules.rsiPeriod}) ${rules.month[0]} to ${rules.month[1]}`} />
           <RuleCard title="Weekly" text={`Any of: ${rules.patterns.join(', ')}`} />
         </section>
       )}
 
-      {isStaff && (
+      {isDeveloper && (
         <section aria-label="Run details" className="flex flex-col gap-1 rounded-lg border border-border bg-panel px-4 py-3 text-xs text-text-secondary">
           {running ? (
             <RunProgress running={running} />
@@ -160,7 +161,7 @@ export function SixFigurePanel() {
         </section>
       )}
 
-      {(error ?? (isStaff ? state?.lastError : null)) && (
+      {(error ?? (isDeveloper ? state?.lastError : null)) && (
         <p role="alert" className="rounded border border-bearish/40 bg-bearish/10 px-3 py-2 text-xs text-bearish-text">
           {error ?? `The last run failed: ${state?.lastError}`}
         </p>
