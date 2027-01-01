@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Role } from '../../features/auth/authApi'
 import { useAuthStore } from '../../features/auth/authStore'
+import { SHOW_ALGO_TRADE, SHOW_SWING_TRADE } from '../pageLinks'
 import { Sidebar } from '../Sidebar'
 
 function logInAs(role: Role) {
@@ -67,7 +68,40 @@ describe('Sidebar full screen', () => {
   })
 })
 
-describe('Sidebar Swing Trade dropdown', () => {
+describe('Sidebar links by role', () => {
+  afterEach(() => {
+    localStorage.clear()
+    useAuthStore.setState({ session: null })
+  })
+
+  // Runs again once SHOW_ALGO_TRADE is turned back on.
+  it.skipIf(!SHOW_ALGO_TRADE)('links the developer to Algo Trade', () => {
+    logInAs('super_admin')
+    renderAt('/rsi-ha')
+    expect(screen.getByRole('link', { name: 'Algo Trade' })).toHaveAttribute('href', '/algo-trade')
+  })
+
+  it.each(['user', 'admin'] as const)('does not show %s Algo Trade', (role) => {
+    logInAs(role)
+    renderAt('/rsi-ha')
+    expect(screen.queryByRole('link', { name: 'Algo Trade' })).toBeNull()
+  })
+
+  it.skipIf(SHOW_ALGO_TRADE)('hides Algo Trade from the developer', () => {
+    logInAs('super_admin')
+    renderAt('/rsi-ha')
+    expect(screen.queryByRole('link', { name: 'Algo Trade' })).toBeNull()
+  })
+
+  it.skipIf(SHOW_SWING_TRADE).each(['user', 'admin', 'super_admin'] as const)('hides Swing Trade from %s', (role) => {
+    logInAs(role)
+    renderAt('/rsi-ha')
+    expect(screen.queryByRole('button', { name: /Swing Trade/ })).toBeNull()
+  })
+})
+
+// Runs again once SHOW_SWING_TRADE is turned back on.
+describe.skipIf(!SHOW_SWING_TRADE)('Sidebar Swing Trade dropdown', () => {
   afterEach(() => {
     localStorage.clear()
     useAuthStore.setState({ session: null })
@@ -94,18 +128,11 @@ describe('Sidebar Swing Trade dropdown', () => {
     expect(screen.getByRole('button', { name: /Swing Trade/ })).toHaveAttribute('aria-expanded', 'true')
   })
 
-  it('links the developer to Algo Trade', () => {
-    logInAs('super_admin')
-    renderAt('/rsi-ha')
-    expect(screen.getByRole('link', { name: 'Algo Trade' })).toHaveAttribute('href', '/algo-trade')
-  })
-
-  it.each(['user', 'admin'] as const)('shows %s both swing strategies but not Algo Trade', (role) => {
+  it.each(['user', 'admin'] as const)('shows %s both swing strategies', (role) => {
     logInAs(role)
     renderAt('/rsi-ha')
     fireEvent.click(screen.getByRole('button', { name: /Swing Trade/ }))
     expect(screen.getByRole('link', { name: 'Short term Future Strategy' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '6 Figure Strategy' })).toHaveAttribute('href', '/swing-trade/six-figure')
-    expect(screen.queryByRole('link', { name: 'Algo Trade' })).toBeNull()
   })
 })
