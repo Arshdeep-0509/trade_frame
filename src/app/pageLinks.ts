@@ -12,6 +12,12 @@ export interface PageLink {
   children?: { to: string; label: string }[]
 }
 
+/** Swing Trade is hidden from the menu for every role, for now; its pages still open by address. Set to true to bring it back. */
+export const SHOW_SWING_TRADE: boolean = false
+
+/** Algo Trade is hidden from the menu too, for now; its page still opens by address. Set to true to bring it back (developer only). */
+export const SHOW_ALGO_TRADE: boolean = false
+
 /**
  * The pages the logged-in person can open, in menu order. Shared by the
  * sidebar on every screen size (docked from md up, a slide-in drawer below),
@@ -23,17 +29,21 @@ export function usePageLinks(): PageLink[] {
   return [
     { to: '/rsi-ha', label: 'Screener', icon: BarChart3 },
     { to: '/intraday', label: 'Intraday', icon: Activity },
-    {
-      to: SWING_TRADE_PATH,
-      label: 'Swing Trade',
-      icon: TrendingUp,
-      children: SWING_STRATEGIES.filter((s) => isDeveloper || !s.developerOnly).map((s) => ({
-        to: swingStrategyPath(s.slug),
-        label: s.label,
-      })),
-    },
-    // Algo Trade: the developer only, for now.
-    ...(isDeveloper ? [{ to: '/algo-trade', label: 'Algo Trade', icon: Bot }] : []),
+    ...(SHOW_SWING_TRADE
+      ? [
+          {
+            to: SWING_TRADE_PATH,
+            label: 'Swing Trade',
+            icon: TrendingUp,
+            children: SWING_STRATEGIES.filter((s) => isDeveloper || !s.developerOnly).map((s) => ({
+              to: swingStrategyPath(s.slug),
+              label: s.label,
+            })),
+          },
+        ]
+      : []),
+    // Algo Trade: the developer only, when shown at all.
+    ...(SHOW_ALGO_TRADE && isDeveloper ? [{ to: '/algo-trade', label: 'Algo Trade', icon: Bot }] : []),
     // User management: the developer and admins. The Master Trust login: the developer only.
     ...(isDeveloper || role === 'admin' ? [{ to: '/users', label: 'Users', icon: Users }] : []),
     ...(isDeveloper ? [{ to: '/master-trust', label: 'Master Trust', icon: KeyRound }] : []),
